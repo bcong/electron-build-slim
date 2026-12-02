@@ -27,6 +27,12 @@ node /path/to/electron-build-slim/bin/electron-build-slim.cjs plan --win
 node /path/to/electron-build-slim/bin/electron-build-slim.cjs --win --x64
 ```
 
+## Docs and translations
+
+- The README is translated into several languages (`README.<lang>.md`). The English `README.md` is the reference: change it first, then update the translations or open an issue for them.
+- The project site in `docs/` is generated. Edit `site/template.html` and the strings in `site/i18n/<lang>.json`, then run `npm run site`. A test fails if `docs/` is out of date.
+- Every `site/i18n/<lang>.json` must have the same keys as `en.json`. Keep code, flags, package names and numbers as they are.
+
 ## Pull requests
 
 - One change per pull request.

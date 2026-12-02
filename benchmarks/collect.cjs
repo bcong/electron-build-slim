@@ -157,49 +157,40 @@ const pct = (after, before) => {
     const value = ((after - before) / before) * 100;
     return `${Math.abs(value) < 0.05 ? "0.0" : value.toFixed(1)}%`;
 };
-const json = `${JSON.stringify({ platform: "win32-x64", target: "nsis", apps: rows }, null, 2)}\n`;
+const json = `${JSON.stringify({ platform: "win32-x64", target: "nsis", apps: rows }, null, 4)}\n`;
 fs.writeFileSync(resultsFile, json);
 fs.mkdirSync(path.join(__dirname, "..", "docs"), { recursive: true });
 fs.writeFileSync(path.join(__dirname, "..", "docs", "results.json"), json);
 
-const table = [
-    "| App | Electron | electron-builder | Installer (base → slim) | Unpacked (base → slim) | With opt-ins¹ | Same screen² |",
-    "|---|---|---|---|---|---|---|",
-    ...rows
-        .map((row) =>
-            [
-                `[${row.name}](https://github.com/${row.repo}) ${row.version ? `v${row.version}` : ""}`,
-                row.electron ?? "",
-                row.electronBuilder,
-                `${mb(row.base.installer)} → ${mb(row.slim.installer)} MiB (**${pct(row.slim.installer, row.base.installer)}**)`,
-                `${mb(row.base.unpacked)} → ${mb(row.slim.unpacked)} MiB (**${pct(row.slim.unpacked, row.base.unpacked)}**)`,
-                row.opts ? `${mb(row.opts.installer)} MiB (**${pct(row.opts.installer, row.base.installer)}**)` : "",
-                row.slim.sameScreen && row.slim.smokeFailures === 0 ? "✅" : "⚠️",
-            ].join(" | "),
-        )
-        .map((line) => `| ${line} |`),
-].join("\n");
-
-const section = `## Benchmarks
-
-Real, well-known open-source Electron apps, built from their public source on Windows x64 (NSIS installer), once with their own \`electron-builder\` setup and once with \`electron-build-slim\` (default level). Sizes in MiB.
-
-${table}
-
-¹ \`--slim-languages en-US --slim-strip-webgpu\` on top of the default. This changes the app's locale, so it is opt-in. Hyper uses electron-builder 23, which has no \`electronLanguages\` option, so there it equals the default.
-² The slimmed build launched, stayed alive, and showed the same window title and text as the regular build; the smoke check found nothing missing.
-
-Apps whose own config already ships only what they need (Pear Desktop, Super Productivity) gain almost nothing by default; apps that ship whole dependency trees gain the most. Details, method and raw data: [benchmarks/](benchmarks/) and the [project site](https://bcong.github.io/electron-build-slim/).`;
-
-const readmePath = path.join(__dirname, "..", "README.md");
-const readme = fs.readFileSync(readmePath, "utf8").replace(/\r\n/g, "\n");
-const start = readme.indexOf("<!-- BENCHMARKS -->");
-const end = readme.indexOf("<!-- /BENCHMARKS -->");
-const block = `<!-- BENCHMARKS -->\n${section}\n<!-- /BENCHMARKS -->`;
-fs.writeFileSync(
-    readmePath,
-    end === -1
-        ? readme.replace("<!-- BENCHMARKS -->", block)
-        : readme.slice(0, start) + block + readme.slice(end + "<!-- /BENCHMARKS -->".length),
+const rowLines = rows.map(
+    (row) =>
+        `| ${[
+            `[${row.name}](https://github.com/${row.repo}) ${row.version ? `v${row.version}` : ""}`,
+            row.electron ?? "",
+            row.electronBuilder,
+            `${mb(row.base.installer)} → ${mb(row.slim.installer)} MiB (**${pct(row.slim.installer, row.base.installer)}**)`,
+            `${mb(row.base.unpacked)} → ${mb(row.slim.unpacked)} MiB (**${pct(row.slim.unpacked, row.base.unpacked)}**)`,
+            row.opts ? `${mb(row.opts.installer)} MiB (**${pct(row.opts.installer, row.base.installer)}**)` : "",
+            row.slim.sameScreen && row.slim.smokeFailures === 0 ? "✅" : "⚠️",
+        ].join(" | ")} |`,
 );
-console.log(table);
+
+// Every README (README.md, README.ko.md, ...) has the table between these markers. Each file keeps its own translated
+// header and separator lines (the first two lines inside the markers); only the data rows are replaced.
+const OPEN = /<!-- BENCHMARK-TABLE[^>]*-->\n/;
+const CLOSE = "<!-- /BENCHMARK-TABLE -->";
+const repoRoot = path.join(__dirname, "..");
+for (const name of fs.readdirSync(repoRoot).filter((file) => /^README(\.[\w-]+)?\.md$/.test(file))) {
+    const file = path.join(repoRoot, name);
+    const readme = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+    const open = OPEN.exec(readme);
+    const end = readme.indexOf(CLOSE);
+    if (open == null || end === -1) {
+        console.log(`${name}: no benchmark table markers, skipped`);
+        continue;
+    }
+    const start = open.index + open[0].length;
+    const header = readme.slice(start, end).split("\n").slice(0, 2);
+    fs.writeFileSync(file, `${readme.slice(0, start)}${[...header, ...rowLines].join("\n")}\n\n${readme.slice(end)}`);
+}
+console.log(rowLines.join("\n"));
