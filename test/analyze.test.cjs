@@ -73,6 +73,18 @@ test("drops prebuilds for other platforms and source-only folders", () => {
     assert.deepEqual(result.sourceOnly, ["native/src"]);
 });
 
+test("src folders holding files loaded at runtime (.wasm) are kept", () => {
+    const root = makeProject({
+        "package.json": pkg("app", { dependencies: { wasm: "1" } }),
+        "main.js": 'require("wasm");',
+        "node_modules/wasm/package.json": pkg("wasm"),
+        "node_modules/wasm/index.js": "",
+        "node_modules/wasm/src/codec.wasm": "",
+        "node_modules/wasm/src/codec.c": "",
+    });
+    assert.deepEqual(analyze({ root, targets: { win: ["x64"] } }).sourceOnly, []);
+});
+
 test("multi-platform builds keep prebuilds any target needs", () => {
     const result = analyze({ root: fixture(), targets: { win: ["x64"], linux: ["arm64"] } });
     assert.deepEqual(result.prebuilds, ["native/prebuilds/darwin-x64+arm64"]);

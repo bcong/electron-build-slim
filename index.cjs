@@ -16,7 +16,8 @@ const NEVER_SHIP = [
     "@electron/get",
 ];
 const ENTRY_FILE = /\.(c?js|mjs|jsc)$/;
-const RUNTIME_FILE = /\.(c?js|mjs|json|node)$/;
+// Files a package can load at runtime. A src/ or deps/ folder holding any of them is never dropped.
+const RUNTIME_FILE = /\.(c?js|mjs|json|node|wasm)$/;
 const NODE_ARCH = { x64: "x64", ia32: "ia32", arm64: "arm64", armv7l: "arm", universal: "x64+arm64" };
 const NODE_PLATFORM = { win: "win32", linux: "linux", mac: "darwin" };
 // Folders that are never app code when an unbundled app is packaged from its sources.
@@ -137,8 +138,9 @@ const resolvePackageDir = (name, fromDir, root) => {
 const closure = (root, names, { withPeers, neverShip }) => {
     const found = new Map();
     const queue = names.map((name) => [name, root]);
-    while (queue.length > 0) {
-        const [name, fromDir] = queue.shift();
+    // An index instead of shift(), which is linear per call on large dependency trees.
+    for (let next = 0; next < queue.length; next++) {
+        const [name, fromDir] = queue[next];
         if (!withPeers && (neverShip.has(name) || name.startsWith("@types/"))) continue;
         const dir = resolvePackageDir(name, fromDir, root);
         if (dir == null || found.has(dir)) continue;

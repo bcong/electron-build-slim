@@ -1,6 +1,6 @@
 {
     "name": "electron-build-slim",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Drop-in electron-builder wrapper that ships only the node_modules your Electron app actually loads, verifies the result, and retries with a fresh tool cache on failure.",
     "keywords": [
         "electron",
@@ -23,23 +23,26 @@
         "url": "https://github.com/bcong/electron-build-slim/issues"
     },
     "main": "index.cjs",
+    "types": "index.d.ts",
     "bin": {
         "electron-build-slim": "bin/electron-build-slim.cjs"
     },
     "files": [
         "index.cjs",
+        "index.d.ts",
         "bin",
         "lib",
         "skills"
     ],
     "scripts": {
-        "test": "node --test \"test/**/*.test.cjs\""
+        "test": "node --test \"test/**/*.test.cjs\"",
+        "site": "node site/build.cjs"
     },
     "engines": {
         "node": ">=20.12"
     },
     "peerDependencies": {
-        "electron-builder": ">=26"
+        "electron-builder": ">=23"
     },
     "peerDependenciesMeta": {
         "electron-builder": {
