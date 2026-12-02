@@ -24,6 +24,7 @@ All notable changes to this project are documented here. This project follows [S
 - An unknown `--slim-*` option (for example a typo such as `--slim-strip-webgu`) took the next argument as its value, so `--win` or another electron-builder argument was silently dropped. Unknown options and options without a value are now errors.
 - Usage errors and other expected failures print one line instead of a stack trace (`SLIM_DEBUG=1` shows the stack), with exit code 1.
 - A `src` or `deps` folder that holds `.wasm` files is no longer treated as source-only.
+- An invalid electron-builder config cleared the tool cache and built again, because electron-builder 26 reports schema errors as a plain `Error` ("Invalid configuration object") instead of a `ValidationError`. Both are now recognized: the build stops with exit code 2 and the cache is kept.
 - The temporary folder for build information was left behind when electron-builder failed, and a run that built nothing (such as electron-builder printing its help) crashed while reading it.
 
 ## [0.1.0] - 2026-11-18

@@ -60,3 +60,13 @@ test("argument errors fail before electron-builder runs", () => {
     assert.equal(result.status, 1);
     assert.match(result.stderr, /--slim-languages needs a value/);
 });
+
+test("config validation errors are not treated as a broken tool cache", () => {
+    const { isConfigError } = require("../lib/run-builder.cjs");
+    const plain = new Error("Invalid configuration object. electron-builder 26.18.0 has been initialized using ...");
+    const legacy = Object.assign(new Error("configuration.notARealKey is unknown"), { name: "ValidationError" });
+    assert.ok(isConfigError(plain));
+    assert.ok(isConfigError(legacy));
+    assert.ok(!isConfigError(new Error("ENOENT: makensis.exe")));
+    assert.ok(!isConfigError(undefined));
+});
