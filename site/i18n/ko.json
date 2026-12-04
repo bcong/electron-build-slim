@@ -77,6 +77,7 @@
     "footer.releases": "릴리스",
     "footer.issues": "이슈",
     "footer.benchmarks": "벤치마크 데이터",
+    "footer.sponsor": "후원",
     "footer.license": "electron-build-slim, MIT 라이선스, 2026",
     "footer.trademark": "앱 이름과 상표는 각 소유자의 것입니다. 이 프로젝트는 해당 소유자와 관련이 없습니다."
 }

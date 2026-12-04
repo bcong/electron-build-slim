@@ -3,6 +3,7 @@
 [![npm](https://img.shields.io/npm/v/electron-build-slim.svg)](https://www.npmjs.com/package/electron-build-slim)
 [![test](https://github.com/bcong/electron-build-slim/actions/workflows/test.yml/badge.svg)](https://github.com/bcong/electron-build-slim/actions/workflows/test.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Sponsor](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/bcong)
 
 [English](https://github.com/bcong/electron-build-slim/blob/main/README.md) · [한국어](https://github.com/bcong/electron-build-slim/blob/main/README.ko.md) · [日本語](https://github.com/bcong/electron-build-slim/blob/main/README.ja.md) · [简体中文](https://github.com/bcong/electron-build-slim/blob/main/README.zh-CN.md) · [Español](https://github.com/bcong/electron-build-slim/blob/main/README.es.md) · [Deutsch](https://github.com/bcong/electron-build-slim/blob/main/README.de.md) · **Français** · [Português (Brasil)](https://github.com/bcong/electron-build-slim/blob/main/README.pt-BR.md)
 

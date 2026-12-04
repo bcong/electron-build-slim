@@ -19,6 +19,10 @@
         "type": "git",
         "url": "git+https://github.com/bcong/electron-build-slim.git"
     },
+    "funding": {
+        "type": "github",
+        "url": "https://github.com/sponsors/bcong"
+    },
     "bugs": {
         "url": "https://github.com/bcong/electron-build-slim/issues"
     },

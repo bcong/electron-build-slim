@@ -77,6 +77,7 @@
     "footer.releases": "发布版本",
     "footer.issues": "问题反馈",
     "footer.benchmarks": "基准测试数据",
+    "footer.sponsor": "赞助",
     "footer.license": "electron-build-slim, MIT 许可证, 2026",
     "footer.trademark": "应用名称和商标归其各自所有者所有。本项目与它们没有任何关联。"
 }
